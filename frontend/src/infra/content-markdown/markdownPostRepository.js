@@ -199,9 +199,12 @@ function parsePost(filePath, raw) {
   const summary = rawSummary.length > 100 ? rawSummary.slice(0, 100).trimEnd() + '…' : rawSummary
   const basePath = filePath.replace(/\.md$/, '')
   const dirPath = filePath.substring(0, filePath.lastIndexOf('/'))
-  const jsonCoverImage = jsonMeta.coverImage
-    ? postImageByBasePath.get(`${dirPath}/${jsonMeta.coverImage.replace(/\.[^.]+$/, '')}`) ?? ''
-    : ''
+  const isRemoteJsonCover = /^https?:\/\//i.test(String(jsonMeta.coverImage || ''))
+  const jsonCoverImage = isRemoteJsonCover
+    ? String(jsonMeta.coverImage)
+    : jsonMeta.coverImage
+      ? postImageByBasePath.get(`${dirPath}/${jsonMeta.coverImage.replace(/\.[^.]+$/, '')}`) ?? ''
+      : ''
   const autoCoverImage = jsonCoverImage || postImageByBasePath.get(basePath) || ''
   const publishedDate = data.publishedAt ?? jsonMeta.publishedAt ?? resolvePublishedDate(data)
   const updatedDate = resolveUpdatedDate({ ...jsonMeta, ...data }, publishedDate)

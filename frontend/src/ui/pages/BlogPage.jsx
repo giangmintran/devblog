@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { markdownPostRepository } from '../../infra/content-markdown/markdownPostRepository'
+import { useSearchParams } from 'react-router-dom'
+import { postRepository } from '../../infra/postRepositoryFactory'
 import { getPublishedPostsBySource } from '../../domain/posts/useCases'
 import { PostCard } from '../components/PostCard'
 import { Breadcrumb } from '../components/Breadcrumb'
@@ -134,8 +135,9 @@ function getParentCategoryId(id) {
 export function BlogPage() {
   const { language } = useLanguage()
   const vi = isVietnamese(language)
+  const [searchParams, setSearchParams] = useSearchParams()
   const [posts, setPosts] = useState([])
-  const [query, setQuery] = useState('')
+  const query = searchParams.get('q') || ''
   const [activeTag, setActiveTag] = useState('all')
   const [activeCategory, setActiveCategory] = useState(null)
   const [expandedCategories, setExpandedCategories] = useState(new Set())
@@ -145,7 +147,7 @@ export function BlogPage() {
 
   useEffect(() => {
     async function load() {
-      const publishedPosts = await getPublishedPostsBySource(markdownPostRepository, 'posts', { locale: language })
+      const publishedPosts = await getPublishedPostsBySource(postRepository, 'posts', { locale: language })
       setPosts(publishedPosts)
     }
 
@@ -264,13 +266,16 @@ export function BlogPage() {
   }
 
   return (
-    <section>
+    <section className="inner-page">
       <Breadcrumb crumbs={[
         { label: vi ? 'Trang chủ' : 'Home', to: '/' },
         { label: 'Blog' },
       ]} />
       <div className="section-head">
-        <h1 className="page-title">Blog</h1>
+        <div>
+          <div className="eyebrow">{vi ? 'Kho lưu trữ kỹ thuật' : 'Technical Archive'}</div>
+          <h1 className="page-title">Blog</h1>
+        </div>
       </div>
 
       <div className="blog-layout">
@@ -280,7 +285,7 @@ export function BlogPage() {
           onClick={() => setMobileSidebarOpen((v) => !v)}
           aria-expanded={mobileSidebarOpen}
         >
-          <span>{vi ? 'Bộ lọc &amp; Danh mục' : 'Filters & Categories'}</span>
+          <span>{vi ? 'Bộ lọc & Danh mục' : 'Filters & Categories'}</span>
           <span className="sidebar-mobile-toggle-icon">▸</span>
         </button>
 
@@ -375,7 +380,16 @@ export function BlogPage() {
             className="search-input"
             type="search"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => {
+              const value = event.target.value
+              const next = new URLSearchParams(searchParams)
+              if (value.trim()) {
+                next.set('q', value)
+              } else {
+                next.delete('q')
+              }
+              setSearchParams(next, { replace: true })
+            }}
             placeholder={vi ? 'Tìm theo tiêu đề, tóm tắt, thẻ' : 'Search by title, summary, tags'}
           />
 

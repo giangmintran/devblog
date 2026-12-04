@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { markdownPostRepository } from '../../infra/content-markdown/markdownPostRepository'
+import { postRepository } from '../../infra/postRepositoryFactory'
 import { getPublishedPostsBySource } from '../../domain/posts/useCases'
 import { PostCard } from '../components/PostCard'
 import { Breadcrumb } from '../components/Breadcrumb'
@@ -15,7 +15,7 @@ export function DevLifePage() {
 
   useEffect(() => {
     async function load() {
-      const allPosts = await getPublishedPostsBySource(markdownPostRepository, 'dev-life', { locale: language })
+      const allPosts = await getPublishedPostsBySource(postRepository, 'dev-life', { locale: language })
       setPosts(allPosts)
     }
 
@@ -50,58 +50,66 @@ export function DevLifePage() {
   }, [posts, activeTag])
 
   return (
-    <section>
+    <section className="inner-page">
       <Breadcrumb crumbs={[
         { label: vi ? 'Trang chủ' : 'Home', to: '/' },
-        { label: vi ? 'Dev\'s life' : "Dev's Life" },
+        { label: "Dev's Life" },
       ]} />
-      <div className="hero-banner">
-        <p className="eyebrow">Beyond Code</p>
-        <h1>{vi ? 'Dev\'s life' : "Dev's Life"}</h1>
-        <p>
-          {vi
-            ? 'Câu chuyện, bài học và góc nhìn về sự nghiệp, làm việc nhóm và cuộc sống của một lập trình viên.'
-            : 'Stories, habits, and lessons around teamwork, career growth, and sustainable engineering life.'}
-        </p>
-        <img
-          className="hero-illustration hero-illustration-small"
-          src="/images/dev-life-balance.jpg"
-          alt={vi ? 'Minh họa cân bằng công việc và cuộc sống của lập trình viên' : 'Illustration representing work life balance for developers'}
-          loading="lazy"
-        />
+      <div className="editorial-hero-split">
+        <div>
+          <p className="eyebrow">Beyond Code</p>
+          <h1 className="page-title">Dev&apos;s Life</h1>
+          <p className="page-intro">
+            {vi
+              ? 'Câu chuyện, bài học và góc nhìn về sự nghiệp, làm việc nhóm và cuộc sống của một lập trình viên.'
+              : 'Stories, habits, and lessons around teamwork, career growth, and sustainable engineering life.'}
+          </p>
+        </div>
+        <div>
+          <img
+            src="/images/dev-life-balance.jpg"
+            alt={vi ? 'Minh họa cân bằng công việc và cuộc sống của lập trình viên' : 'Illustration representing work life balance for developers'}
+            loading="lazy"
+          />
+        </div>
       </div>
 
       <div className="section-head">
-        <h2>{vi ? 'Bài viết' : 'Articles'}</h2>
-        <Link to="/blog">{vi ? 'Xem tất cả bài viết' : 'View all posts'}</Link>
+        <div>
+          <div className="eyebrow">{vi ? 'Góc nhìn & Trải nghiệm' : 'Stories & Reflections'}</div>
+          <h2>{vi ? 'Bài viết' : 'Articles'}</h2>
+        </div>
+        <Link className="small-link" to="/blog">{vi ? 'Xem tất cả bài viết ↗' : 'View all posts ↗'}</Link>
       </div>
 
       {posts.length ? (
         <div className="blog-layout">
-          <aside className="blog-sidebar" aria-label={vi ? 'Menu the Dev Life' : 'DevLife tag menu'}>
-            <h2>Tags</h2>
-            <ul>
-              <li>
-                <button
-                  type="button"
-                  className={activeTag === 'all' ? 'active' : ''}
-                  onClick={() => setActiveTag('all')}
-                >
-                  {vi ? `Tất cả (${posts.length})` : `All (${posts.length})`}
-                </button>
-              </li>
-              {tagCounts.map((tag) => (
-                <li key={tag.key}>
+          <aside className="blog-sidebar" aria-label={vi ? 'Menu thẻ Dev Life' : 'DevLife tag menu'}>
+            <div className="sidebar-section">
+              <h2>Tags</h2>
+              <ul>
+                <li>
                   <button
                     type="button"
-                    className={activeTag === tag.key ? 'active' : ''}
-                    onClick={() => setActiveTag(tag.key)}
+                    className={activeTag === 'all' ? 'active' : ''}
+                    onClick={() => setActiveTag('all')}
                   >
-                    #{tag.label} ({tag.count})
+                    {vi ? `Tất cả (${posts.length})` : `All (${posts.length})`}
                   </button>
                 </li>
-              ))}
-            </ul>
+                {tagCounts.map((tag) => (
+                  <li key={tag.key}>
+                    <button
+                      type="button"
+                      className={activeTag === tag.key ? 'active' : ''}
+                      onClick={() => setActiveTag(tag.key)}
+                    >
+                      #{tag.label} ({tag.count})
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </aside>
 
           <div className="blog-content">

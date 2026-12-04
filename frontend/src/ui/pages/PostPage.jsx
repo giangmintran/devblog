@@ -1,14 +1,22 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeHighlight from 'rehype-highlight'
-import { Link, useParams } from 'react-router-dom'
-import { markdownPostRepository } from '../../infra/content-markdown/markdownPostRepository'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { isApiProvider, postRepository } from '../../infra/postRepositoryFactory'
+import {
+  incrementPostView,
+  togglePostBookmark,
+  togglePostLike,
+} from '../../infra/api/interactionApi'
 import { getPostBySlug, getPublishedPosts } from '../../domain/posts/useCases'
 import { getPostPath } from '../utils/postPath'
 import { Breadcrumb } from '../components/Breadcrumb'
+import { CommentsSection } from '../components/CommentsSection'
 import { useLanguage } from '../context/LanguageContext'
+import { useAuth } from '../context/AuthContext'
 import { formatDateByLanguage, isVietnamese } from '../utils/locale'
+import { getUnsplashFallbackCover } from '../utils/unsplash'
 
 function slugify(value) {
   return String(value)
@@ -21,24 +29,97 @@ function slugify(value) {
 
 export function PostPage() {
   const { slug = '' } = useParams()
+  const navigate = useNavigate()
   const { language } = useLanguage()
+  const { user } = useAuth()
   const vi = isVietnamese(language)
   const [post, setPost] = useState(null)
   const [allPosts, setAllPosts] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [viewCount, setViewCount] = useState(0)
+  const [likeCount, setLikeCount] = useState(0)
+  const [hasLiked, setHasLiked] = useState(false)
+  const [hasBookmarked, setHasBookmarked] = useState(false)
+  const [commentCount, setCommentCount] = useState(0)
+  const [actionBusy, setActionBusy] = useState(false)
+
+  const decodedSlug = decodeURIComponent(slug)
 
   useEffect(() => {
-    async function load() {
-      const [data, publishedPosts] = await Promise.all([
-        getPostBySlug(markdownPostRepository, decodeURIComponent(slug), { locale: language }),
-        getPublishedPosts(markdownPostRepository, { locale: language }),
-      ])
+    let active = true
 
-      setPost(data)
-      setAllPosts(publishedPosts)
+    async function load() {
+      setLoading(true)
+      try {
+        const [data, publishedPosts] = await Promise.all([
+          getPostBySlug(postRepository, decodedSlug, { locale: language }),
+          getPublishedPosts(postRepository, { locale: language }),
+        ])
+
+        if (!active) return
+        setPost(data)
+        setAllPosts(publishedPosts)
+
+        if (data) {
+          setViewCount(data.viewCount ?? 0)
+          setLikeCount(data.likeCount ?? 0)
+          setHasLiked(Boolean(data.hasLiked))
+          setHasBookmarked(Boolean(data.hasBookmarked))
+          setCommentCount(data.commentCount ?? 0)
+        }
+      } finally {
+        if (active) setLoading(false)
+      }
     }
 
     load()
-  }, [slug, language])
+    return () => {
+      active = false
+    }
+  }, [decodedSlug, language])
+
+  useEffect(() => {
+    if (!isApiProvider || !post?.slug) return
+
+    const viewSessionKey = `devblog-viewed:${post.slug}`
+    if (sessionStorage.getItem(viewSessionKey)) return
+    sessionStorage.setItem(viewSessionKey, '1')
+
+    incrementPostView(post.slug)
+      .then((res) => {
+        if (typeof res?.viewCount === 'number') {
+          setViewCount(res.viewCount)
+        }
+      })
+      .catch(() => {})
+  }, [post?.slug])
+
+  const handleToggleLike = useCallback(async () => {
+    if (!post || actionBusy) return
+    setActionBusy(true)
+    try {
+      const res = await togglePostLike(post.slug)
+      setHasLiked(Boolean(res.liked))
+      setLikeCount(Number(res.likeCount ?? 0))
+    } finally {
+      setActionBusy(false)
+    }
+  }, [post, actionBusy])
+
+  const handleToggleBookmark = useCallback(async () => {
+    if (!post || actionBusy) return
+    if (!user) {
+      navigate('/login')
+      return
+    }
+    setActionBusy(true)
+    try {
+      const res = await togglePostBookmark(post.slug)
+      setHasBookmarked(Boolean(res.bookmarked))
+    } finally {
+      setActionBusy(false)
+    }
+  }, [post, actionBusy, user, navigate])
 
   const relatedPosts = useMemo(() => {
     if (!post) {
@@ -72,18 +153,28 @@ export function PostPage() {
     return [...matched, ...fallback].slice(0, 5)
   }, [post, allPosts])
 
+  if (loading) {
+    return (
+      <section className="inner-page">
+        <p className="muted-note">{vi ? 'Đang tải bài viết...' : 'Loading article...'}</p>
+      </section>
+    )
+  }
+
   if (!post) {
     return (
-      <section>
+      <section className="inner-page">
         <h1 className="page-title">{vi ? 'Không tìm thấy nội dung' : 'Post not found'}</h1>
-        <p>{vi ? 'Bài viết không tồn tại hoặc chưa được xuất bản.' : 'This article does not exist or is not published.'}</p>
-        <Link to="/blog">{vi ? 'Quay lại blog' : 'Back to blog'}</Link>
+        <p className="page-intro">{vi ? 'Bài viết không tồn tại hoặc chưa được xuất bản.' : 'This article does not exist or is not published.'}</p>
+        <div className="hero-actions">
+          <Link className="small-link" to="/blog">{vi ? 'Quay lại blog ↗' : 'Back to blog ↗'}</Link>
+        </div>
       </section>
     )
   }
 
   return (
-    <article className="post-layout">
+    <article className="post-layout inner-page">
       <div className="post-main">
         <Breadcrumb crumbs={[
           { label: vi ? 'Trang chủ' : 'Home', to: '/' },
@@ -96,11 +187,42 @@ export function PostPage() {
         <h1 className="page-title">{post.title}</h1>
         <p className="post-meta">
           <span>{formatDateByLanguage(post.publishedAt, language)}</span>
+          <span>• {post.readingTimeMinutes} {vi ? 'phút đọc' : 'min read'}</span>
+          {isApiProvider ? (
+            <>
+              <span>• {viewCount} {vi ? 'lượt xem' : 'views'}</span>
+              <span>• {commentCount} {vi ? 'bình luận' : 'comments'}</span>
+            </>
+          ) : null}
         </p>
 
-        {post.coverImage ? (
-          <img className="post-cover" src={post.coverImage} alt={vi ? `Anh bia cho ${post.title}` : `Cover for ${post.title}`} loading="lazy" />
+        {isApiProvider ? (
+          <div className="post-engagement-bar">
+            <button
+              type="button"
+              className={`engagement-btn${hasLiked ? ' is-active' : ''}`}
+              onClick={handleToggleLike}
+              disabled={actionBusy}
+            >
+              ♥ {vi ? 'Thích' : 'Like'} ({likeCount})
+            </button>
+            <button
+              type="button"
+              className={`engagement-btn${hasBookmarked ? ' is-active' : ''}`}
+              onClick={handleToggleBookmark}
+              disabled={actionBusy}
+            >
+              ★ {hasBookmarked ? (vi ? 'Đã lưu' : 'Bookmarked') : (vi ? 'Lưu bài' : 'Bookmark')}
+            </button>
+          </div>
         ) : null}
+
+        {(() => {
+          const coverSrc = post.coverImage || getUnsplashFallbackCover(post.slug || post.id, post.source)
+          return coverSrc ? (
+            <img className="post-cover" src={coverSrc} alt={vi ? `Ảnh bìa cho ${post.title}` : `Cover for ${post.title}`} loading="lazy" />
+          ) : null
+        })()}
 
         <div className="post-content">
           <ReactMarkdown
@@ -127,6 +249,14 @@ export function PostPage() {
             {post.content}
           </ReactMarkdown>
         </div>
+
+        {isApiProvider ? (
+          <CommentsSection
+            slug={post.slug}
+            language={language}
+            onCountChange={setCommentCount}
+          />
+        ) : null}
       </div>
 
       <aside className="post-toc" aria-label={vi ? 'Bài viết liên quan' : 'Related posts'}>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevBlog — Minimal Editorial</title>
+<style>
+:root{--ink:#171717;--muted:#777;--line:#dedede;--paper:#fff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,Arial,sans-serif}
+a{color:inherit;text-decoration:none}button{cursor:pointer;font:inherit}.wrap{max-width:1240px;margin:auto;padding:0 48px}
+.serif{font-family:Georgia,'Times New Roman',serif}
+.nav{height:76px;border-bottom:1px solid #eee;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{font-weight:800;letter-spacing:-1px;font-size:21px;white-space:nowrap}.brand i{display:inline-block;width:9px;height:9px;background:currentColor;border-radius:50%;margin-right:8px}
+.navlinks{display:flex;gap:32px;font-size:12px;font-weight:600}.navlinks a:hover,.small-link:hover{opacity:.55}
+.navright{display:flex;align-items:center;gap:12px}.iconbtn{border:1px solid #ddd;background:white;border-radius:50%;width:35px;height:35px;color:inherit}
+.hero{display:grid;grid-template-columns:1.25fr .75fr;gap:66px;padding-top:65px;align-items:center}
+.eyebrow{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);font-weight:700}
+h1{font-size:clamp(43px,5vw,69px);letter-spacing:-3px;line-height:1.05;margin:20px 0 24px;font-weight:600}
+.intro{font-size:14px;line-height:1.9;color:#555;max-width:540px}.chips{display:flex;gap:9px;margin-top:22px;flex-wrap:wrap}.chip{border:1px solid #bbb;border-radius:30px;padding:7px 12px;font-size:10px}
+.hero-art{margin-top:48px;max-width:490px}.hero-art svg{width:100%;height:auto}.hero-image{height:380px;width:100%;object-fit:cover;filter:saturate(.75)}
+.hero-caption{display:flex;justify-content:space-between;padding-top:15px;font-size:11px}.caption-label{color:#888;font-size:10px;margin-bottom:5px}
+.section{padding-top:105px}.section-head{display:flex;justify-content:space-between;align-items:end;border-bottom:1px solid #222;padding-bottom:17px;margin-bottom:30px}
+h2{font-size:32px;letter-spacing:-1.4px;margin:0;font-weight:600}.small-link{font-size:11px;border-bottom:1px solid;padding-bottom:4px}
+.featured-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:42px}.feature-img{width:100%;height:330px;object-fit:cover;filter:saturate(.7)}
+.post-meta{display:flex;gap:12px;flex-wrap:wrap;color:#777;font-size:10px;margin:15px 0}
+.post-title{font-size:25px;letter-spacing:-.7px;line-height:1.25;margin:8px 0;font-weight:600}.post-desc{font-size:12px;line-height:1.8;color:#666}
+.side-post{display:grid;grid-template-columns:145px 1fr;gap:20px;padding:0 0 22px;margin-bottom:22px;border-bottom:1px solid #eee}
+.side-post img{width:145px;height:125px;object-fit:cover;filter:saturate(.7)}.side-post .post-title{font-size:18px;margin:8px 0}
+.categories{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 30px}.cat{background:white;border:1px solid #ddd;border-radius:30px;padding:9px 16px;font-size:11px;color:#171717}
+.cat.active,.cat:hover{background:#171717;color:white;border-color:#171717}
+.article-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}.article-card img{width:100%;height:195px;object-fit:cover;filter:saturate(.72)}
+.article-card .post-title{font-size:20px}.article-card .post-desc{margin-bottom:14px}
+.newsletter{margin-top:110px;background:#f4f3f0;padding:65px;display:grid;grid-template-columns:1fr 1fr;gap:35px;align-items:center}
+.newsletter h2{font-size:38px;line-height:1.15;font-weight:400;font-style:italic}.newsletter p{font-size:12px;color:#666;line-height:1.8}
+.email-form{display:flex;border-bottom:1px solid #222;padding:10px 0;gap:10px}.email-form input{flex:1;min-width:0;background:transparent;border:0;outline:0;font-size:12px;color:inherit}
+.email-form button{border:0;background:#171717;color:white;padding:12px 18px;font-size:11px}
+footer{margin-top:85px;padding:28px 0 35px;border-top:1px solid #ddd;display:flex;justify-content:space-between;font-size:11px;color:#777}
+.hidden-post{display:none!important}.searchbox{display:none;margin:15px 0}.searchbox.open{display:block}.searchbox input{width:100%;padding:13px;border:1px solid #ddd;outline:0}.empty{display:none;padding:35px;text-align:center;color:#777;font-size:13px}
+@media(max-width:700px){.wrap{padding:0 21px}.nav{height:65px}.navlinks{display:none}.hero{grid-template-columns:1fr;gap:28px;padding-top:44px}h1{font-size:46px;letter-spacing:-2px}.hero-art{display:none}.hero-image{height:310px}.hero-caption{padding-bottom:12px}.section{padding-top:65px}.section-head h2{font-size:27px}.featured-grid{grid-template-columns:1fr;gap:35px}.feature-img{height:250px}.side-post{grid-template-columns:110px 1fr;gap:13px}.side-post img{width:110px;height:110px}.article-grid{grid-template-columns:1fr 1fr;gap:22px 15px}.article-card img{height:135px}.article-card .post-title{font-size:16px}.newsletter{grid-template-columns:1fr;padding:30px 22px;margin-top:70px}.newsletter h2{font-size:32px}footer{gap:15px;flex-wrap:wrap}}
+@media(max-width:420px){.article-grid{grid-template-columns:1fr}.article-card img{height:200px}}
+body.dark{--ink:#f0eee9;--muted:#aaa;--line:#444;--paper:#171717;color:var(--ink)}
+body.dark .nav,body.dark .side-post,body.dark .section-head,body.dark footer{border-color:#444}
+body.dark .iconbtn,body.dark .cat{background:#222;color:#eee;border-color:#555}
+body.dark .cat.active{background:#eee;color:#171717}
+body.dark .newsletter{background:#292929}body.dark .intro,body.dark .post-desc,body.dark .newsletter p{color:#bbb}
+body.dark .email-form button{background:#eee;color:#171717}body.dark .email-form{border-color:#777}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="nav">
+<a class="brand" href="#"><i></i>DevBlog</a>
+<nav class="navlinks"><a href="#home">Home</a><a href="#articles">Articles</a><a href="#categories">Categories</a><a href="#about">About</a></nav>
+<div class="navright"><button class="iconbtn" id="searchToggle" aria-label="Search">⌕</button><button class="iconbtn" id="themeToggle" aria-label="Toggle theme">☼</button></div>
+</header>
+<div class="searchbox" id="searchBox"><input id="searchInput" placeholder="Search articles, topics, technologies..."></div>
+<main id="home">
+<section class="hero">
+<div>
+<div class="eyebrow">Ideas · Engineering · Technology</div>
+<h1><span class="serif" style="font-style:italic;font-weight:400">Beyond the code:</span><br>Ideas that build<br>the future.</h1>
+<p class="intro">A place for curious minds and passionate developers. Explore software engineering, discover new technologies, and learn from real-world experiences.</p>
+<div class="chips"><span class="chip">Engineering</span><span class="chip">Technology</span><span class="chip">5 min read</span></div>
+<div class="hero-art"><svg viewBox="0 0 500 120" fill="none" stroke="#777" stroke-width="1"><path d="M15 30 C80 -3 400 -3 480 30 C400 64 80 64 15 30Z"/><path d="M15 42 C80 9 400 9 480 42 C400 76 80 76 15 42Z"/><path d="M15 54 C80 21 400 21 480 54 C400 88 80 88 15 54Z"/><path d="M15 66 C80 33 400 33 480 66 C400 100 80 100 15 66Z"/><path d="M15 78 C80 45 400 45 480 78 C400 112 80 112 15 78Z"/></svg></div>
+</div>
+<div><img class="hero-image" src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=900&q=85" alt="Developer workspace"><div class="hero-caption"><div><div class="caption-label">Featured Series</div><strong>Engineering Journal</strong></div><div><div class="caption-label">Updated</div><strong>December 2026</strong></div></div></div>
+</section>
+<section class="section" id="articles">
+<div class="section-head"><div><div class="eyebrow">The latest stories</div><h2>Editor's picks.</h2></div><a class="small-link" href="#all">Explore all articles ↗</a></div>
+<div class="featured-grid">
+<article class="feature-main searchable" data-title="The art of building scalable systems system design architecture"><img class="feature-img" src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1000&q=85" alt="Digital network"><div class="post-meta"><span>01 / SYSTEM DESIGN</span><span>·</span><span>8 MIN READ</span></div><h3 class="post-title">The art of building systems that scale.</h3><p class="post-desc">From architecture decisions to distributed systems, discover the principles behind building software that grows with your users.</p><a class="small-link" href="#all">Read article ↗</a></article>
+<div>
+<article class="side-post searchable" data-title="Understanding event driven architecture backend"><img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=400&q=80" alt="Circuit board"><div><div class="post-meta">BACKEND · 6 MIN</div><h3 class="post-title">Understanding event-driven architecture.</h3><p class="post-desc">A practical introduction to event-based systems.</p></div></article>
+<article class="side-post searchable" data-title="Database indexing performance database"><img src="https://images.unsplash.com/photo-1544383835-bda2bc66a55d?auto=format&fit=crop&w=400&q=80" alt="Database"><div><div class="post-meta">DATABASE · 7 MIN</div><h3 class="post-title">What really happens when you create an index?</h3><p class="post-desc">Understanding how databases organize data.</p></div></article>
+<article class="side-post searchable" data-title="Clean code software architecture"><img src="https://images.unsplash.com/photo-1515879218367-8466d910aaa4?auto=format&fit=crop&w=400&q=80" alt="Code on screen"><div><div class="post-meta">ENGINEERING · 5 MIN</div><h3 class="post-title">Writing code that stands the test of time.</h3><p class="post-desc">Small decisions that make software maintainable.</p></div></article>
+</div></div>
+</section>
+<section class="section" id="categories">
+<div class="section-head"><div><div class="eyebrow">Browse by interest</div><h2>Explore topics.</h2></div></div>
+<div class="categories"><button class="cat active" data-filter="all">All stories</button><button class="cat" data-filter="backend">Backend</button><button class="cat" data-filter="system">System Design</button><button class="cat" data-filter="database">Database</button><button class="cat" data-filter="frontend">Frontend</button><button class="cat" data-filter="devops">DevOps</button></div>
+<div class="article-grid" id="all">
+<article class="article-card searchable" data-category="backend" data-title="Saga pattern distributed transactions microservices"><img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=700&q=80" alt="Team collaborating"><div class="post-meta">BACKEND · 9 MIN READ</div><h3 class="post-title">Saga Pattern: Managing distributed transactions.</h3><p class="post-desc">How to maintain consistency across multiple services.</p><a class="small-link" href="#about">Read more ↗</a></article>
+<article class="article-card searchable" data-category="database" data-title="SQL query optimization database index"><img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=700&q=80" alt="Server racks"><div class="post-meta">DATABASE · 6 MIN READ</div><h3 class="post-title">A closer look at SQL query optimization.</h3><p class="post-desc">Practical techniques to make queries faster.</p><a class="small-link" href="#about">Read more ↗</a></article>
+<article class="article-card searchable" data-category="system" data-title="System design caching load balancing"><img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=700&q=80" alt="Technology"><div class="post-meta">SYSTEM DESIGN · 10 MIN READ</div><h3 class="post-title">Caching strategies every engineer should know.</h3><p class="post-desc">Improve performance and reduce unnecessary load.</p><a class="small-link" href="#about">Read more ↗</a></article>
+<article class="article-card searchable" data-category="frontend" data-title="React frontend component design"><img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=700&q=80" alt="Frontend developer"><div class="post-meta">FRONTEND · 5 MIN READ</div><h3 class="post-title">Building reusable components with React.</h3><p class="post-desc">Patterns for cleaner and more maintainable UI.</p><a class="small-link" href="#about">Read more ↗</a></article>
+<article class="article-card searchable" data-category="devops" data-title="Docker container deployment devops"><img src="https://images.unsplash.com/photo-1667372393119-3d4c48d07fc9?auto=format&fit=crop&w=700&q=80" alt="Cloud infrastructure"><div class="post-meta">DEVOPS · 8 MIN READ</div><h3 class="post-title">Docker beyond the basics.</h3><p class="post-desc">Understanding containers in real production workflows.</p><a class="small-link" href="#about">Read more ↗</a></article>
+<article class="article-card searchable" data-category="backend" data-title="OAuth2 token exchange authentication"><img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=700&q=80" alt="Cybersecurity"><div class="post-meta">BACKEND · 7 MIN READ</div><h3 class="post-title">OAuth 2.0 Token Exchange explained.</h3><p class="post-desc">Secure communication between backend services.</p><a class="small-link" href="#about">Read more ↗</a></article>
+</div><div class="empty" id="empty">No articles found. Try another keyword.</div>
+</section>
+<section class="newsletter" id="about"><div><div class="eyebrow">The DevBlog newsletter</div><h2 class="serif">Good ideas,<br>delivered occasionally.</h2></div><div><p>Thoughtful articles on software engineering, technology and the craft of building great products. No noise, just useful ideas.</p><form class="email-form" id="newsletterForm"><input type="email" required placeholder="Your email address"><button type="submit">Subscribe ↗</button></form><p id="subscribeMsg" aria-live="polite"></p></div></section>
+</main>
+<footer><a class="brand" href="#"><i></i>DevBlog</a><span>Ideas worth sharing. © 2026 DevBlog.</span><span>Built for curious minds.</span></footer>
+</div>
+<script>
+const searchBox=document.querySelector('#searchBox'),search=document.querySelector('#searchInput'),cards=[...document.querySelectorAll('.searchable')];
+document.querySelector('#searchToggle').addEventListener('click',()=>{searchBox.classList.toggle('open');if(searchBox.classList.contains('open'))search.focus()});
+function apply(){const q=search.value.toLowerCase().trim(),active=document.querySelector('.cat.active')?.dataset.filter||'all';let count=0;cards.forEach(card=>{const visible=(card.dataset.title+' '+card.innerText).toLowerCase().includes(q)&&(active==='all'||(card.dataset.category||'all')===active);card.classList.toggle('hidden-post',!visible);if(visible)count++});document.querySelector('#empty').style.display=count?'none':'block'}
+search.addEventListener('input',apply);
+document.querySelectorAll('.cat').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.cat').forEach(x=>x.classList.remove('active'));btn.classList.add('active');apply()}));
+document.querySelector('#themeToggle').addEventListener('click',()=>document.body.classList.toggle('dark'));
+document.querySelector('#newsletterForm').addEventListener('submit',e=>{e.preventDefault();document.querySelector('#subscribeMsg').textContent='Thank you! Your subscription request has been received.';e.target.reset()});
+</script>
+</body>
+</html>
